@@ -1,0 +1,158 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load Dataset
+data = pd.read_csv("bank_transactions_data_2.csv")
+
+# Display Dataset
+print(data.head())
+print(data.info())
+print(data.describe())
+
+# Check Missing Values
+print(data.isnull().sum())
+
+# Check Duplicate Values
+print(data.duplicated().sum())
+
+# Remove Duplicates
+data.drop_duplicates(inplace=True)
+
+# Rename Column
+data.rename(columns={'CustomerAge':'Age'}, inplace=True)
+
+# Check Data Types
+print(data.dtypes)
+
+# Unique Values
+print(data['Location'].unique())
+print(data['CustomerOccupation'].value_counts())
+
+# Encode Channel
+channel = {
+    'ATM': 1,
+    'Online': 2,
+    'Branch': 3
+}
+
+data['Channel'] = data['Channel'].map(channel)
+
+# Average Transaction Amount by Occupation
+print(data.groupby("CustomerOccupation")["TransactionAmount"].mean())
+
+# Average Transaction Amount by Channel
+print(data.groupby("Channel")["TransactionAmount"].mean())
+
+# Average Transaction Amount by Transaction Type
+print(data.groupby("TransactionType")["TransactionAmount"].mean())
+
+# Maximum, Minimum, Average, Median
+print("Maximum Transaction :", data["TransactionAmount"].max())
+print("Minimum Transaction :", data["TransactionAmount"].min())
+print("Average Transaction :", data["TransactionAmount"].mean())
+print("Median Transaction :", data["TransactionAmount"].median())
+
+# Feature Engineering
+data["Amount_Category"] = pd.cut(
+    data["TransactionAmount"],
+    bins=[0,1000,5000,10000,50000],
+    labels=["Low","Medium","High","Very High"]
+)
+
+print(data[["TransactionAmount","Amount_Category"]].head())
+
+# Distribution Plot
+plt.figure(figsize=(6,4))
+sns.histplot(data["Channel"], kde=True)
+plt.title("Distribution of Transaction Channel")
+plt.show()
+
+# Count Plot
+plt.figure(figsize=(6,4))
+sns.countplot(x="Channel", hue="TransactionType", data=data)
+plt.title("Transaction Count by Channel")
+plt.show()
+
+# Point Plot
+plt.figure(figsize=(6,4))
+sns.pointplot(x="TransactionType", y="Age", data=data)
+plt.title("Average Age by Transaction Type")
+plt.show()
+
+# Bar Plot
+plt.figure(figsize=(8,5))
+sns.barplot(x="CustomerOccupation", y="TransactionAmount", data=data)
+plt.xticks(rotation=45)
+plt.title("Average Transaction Amount by Occupation")
+plt.show()
+
+# Scatter Plot
+plt.figure(figsize=(6,4))
+sns.scatterplot(
+    x="TransactionDuration",
+    y="TransactionAmount",
+    hue="TransactionType",
+    data=data
+)
+plt.title("Transaction Duration vs Transaction Amount")
+plt.show()
+
+# Box Plot
+plt.figure(figsize=(6,4))
+sns.boxplot(x="Amount_Category", y="TransactionAmount", data=data)
+plt.title("Transaction Amount Category")
+plt.show()
+
+# Histogram
+plt.figure(figsize=(8,5))
+sns.histplot(data["TransactionAmount"], bins=30, kde=True)
+plt.title("Transaction Amount Distribution")
+plt.show()
+
+# Pie Chart
+plt.figure(figsize=(6,6))
+data["TransactionType"].value_counts().plot(
+    kind="pie",
+    autopct="%1.1f%%"
+)
+plt.ylabel("")
+plt.title("Transaction Type Distribution")
+plt.show()
+
+# Line Plot
+plt.figure(figsize=(6,4))
+sns.lineplot(
+    x="TransactionDuration",
+    y="TransactionAmount",
+    data=data
+)
+plt.title("Transaction Duration vs Transaction Amount")
+plt.show()
+
+# Count Plot for Amount Category
+plt.figure(figsize=(6,4))
+sns.countplot(x="Amount_Category", data=data)
+plt.title("Transaction Amount Categories")
+plt.show()
+
+# Correlation Heatmap
+plt.figure(figsize=(8,6))
+sns.heatmap(
+    data.corr(numeric_only=True),
+    annot=True,
+    cmap="Blues"
+)
+plt.title("Correlation Heatmap")
+plt.show()
+
+# Pair Plot
+sns.pairplot(
+    data[['Age','TransactionAmount','TransactionDuration','Channel']]
+)
+plt.show()
+
+# Save Cleaned Dataset
+data.to_csv("bank_transactions_analysis_output.csv", index=False)
+
+print("Project Completed Successfully")
